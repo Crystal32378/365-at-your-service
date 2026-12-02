@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>365 天為您服務</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0e7d6;color:#251e1b;min-height:100svh;display:grid;place-items:center;padding:18px;font-family:system-ui,sans-serif}.desk{width:min(100%,490px);text-align:center}.mast{padding:10px 0 12px;border-block:1px solid #7c3e36;display:flex;justify-content:space-between;color:#7a292b;font-size:12px;font-weight:800;letter-spacing:.08em}h1{margin:18px 0 3px;font-size:clamp(28px,7vw,45px)}.sub{margin:8px 0 16px}.card{position:relative;display:grid;place-content:center;gap:10px;width:100%;min-height:340px;padding:36px 25px;background:#a0353c;color:#fff4df;border:1px solid #57262a;outline:1px solid #e1b897;outline-offset:-10px;border-radius:19px;box-shadow:0 6px 0 #57262a;overflow:hidden}.card.revealed{background:var(--card,#ffecd3);color:#241c18;outline-color:#a56c53}.figure{font-size:60px;line-height:1;margin:0;filter:drop-shadow(0 5px 0 #0002)}.folio{font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin:0}.headline{font-size:clamp(23px,6vw,35px);line-height:1.25;max-width:14em;margin:3px auto 0}.desc,.receipt{line-height:1.55;margin:0;min-height:1.5em}.receipt{font-weight:700}.footer{font-size:12px;margin:0;letter-spacing:.03em}button{font:inherit;font-weight:760;cursor:pointer;min-height:44px;border:1px solid #322721;border-radius:8px;background:#292221;color:#fff8eb;padding:9px 14px}button:focus-visible{outline:3px solid #ba413f;outline-offset:3px}.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:17px}.alt{background:#fff6e8;color:#261f1a}.action{justify-self:center;margin-top:4px}.meta{font-size:12px;line-height:1.5;margin:14px 0 0}.flip{animation:reveal .37s ease-out}@keyframes reveal{from{transform:rotateY(66deg);opacity:.7}to{transform:rotateY(0);opacity:1}}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){.flip{animation:none}}
+</style></head><body>
+<main class="desk"><header class="mast"><span>心靈小語服務中心</span><span>PUBLIC COUNTER</span></header><h1>365 天為您服務</h1><p class="sub">為您服務是我們的榮幸。</p>
+<section id="card" class="card" aria-labelledby="headline"><p class="folio" id="folio"></p><p class="figure" id="figure" aria-hidden="true">🃏</p><h2 class="headline" id="headline">今天，您值得什麼？</h2><p id="desc" class="desc">先抽再說。</p><button class="action" id="action" hidden></button><p class="receipt" id="receipt" role="status" hidden></p><p class="footer" id="foot"></p></section>
+<div class="controls"><button id="daily">抽今日一張</button><button id="showcase" class="alt">試抽一張</button><button id="mute" class="alt" aria-pressed="false">靜音</button></div>
+<p id="meta" class="meta">每天一張。試抽不限次。不占卜、不查核、不留紀錄。</p></main>
+<script>
+// Data and state are entirely local. Daily order is a deterministic yearly shuffle.
+const groups=[
+ {label:'溫馨櫃台',emoji:['👏','🐢','🍵','🫶','🦔'],bg:'#ffe7b7',head:'今天也值得一點掌聲',cta:'給我一點掌聲',
+ messages:['慢一點也算前進。','今天沒把所有事做完，不代表今天白過。','你可以先吃飯，再決定人生。','累了就坐一下，椅子不是獎品。','一點點也算有做。','你不必連休息都休得很有成效。','不想說也可以，沉默不用交報告。','把事情放到明天，不等於把自己放棄。','收到的好意，不一定要當天還。','有些事做得慢，是因為你正在看清楚。','不必每次都剛剛好。','你可以只把今天過完。'],
+ stamps:['不用交成果。','慢慢來也可以。','本所不計分。','今天的份就這樣。','可以晚點再回覆。','不必解釋。','這句不用背起來。','手冷就先喝口熱的。']},
+ {label:'毒舌櫃台',emoji:['📎','🧾','🦊','🗑️','🪧'],bg:'#f5ddc8',head:'今天也值得一句實話',cta:'請幫我蓋章',
+ messages:['一直不出發，也是一種非常穩定的速度。','選擇太多的時候，你可以先少開一個分頁。','有些人要的不是建議，是同意。','如果誰都不用思考，這場會確實可以更快。','不急著答覆，跟沒有打算答覆，是兩件事。','一句「再看看」，可以讓一件事平安活過三個月。','你不是沒有方向，你是四面八方都有。','別再優化你的待辦清單了，它已經很擅長待辦。','把事做完和讓事看起來有在做，用的是不同的工具。','看起來很忙，有時是一件單獨的工作。','也許不是時機未到，是你沒有要。','一件事沒有結論，並不妨礙它有會議紀錄。'],
+ stamps:['經審查，你原本就可以不回。','本次不另開會。','此欄可留白。','已蓋章，不必補件。','請勿轉寄給自己。','不接受回覆全部。','不構成日程安排。','以上僅供本人參考。']},
+ {label:'欠打櫃台',emoji:['✋','💥','🛎️','🦝','📬'],bg:'#f8c5bd',head:'今天也值得一個巴掌',cta:'給我一個巴掌',
+ messages:['不用解釋，也不用躲藏','事情還沒開始，就先別替它慶功。','桌子比人耐拍，有話對桌子說。','不服氣就再讀一次。不必讀大聲。','把手收回來，你要按的是按鈕。','你可以很有原則，也可以先讓路。','事情沒有變簡單，只是你暫時沒看它。','需要重開的是網頁，不是你的人生。','先停一下。這不是勸告，是一個頓號。','今天沒有輸，只是還沒開始算。','道歉有用，尤其是在你又要開始解釋之前。','你把問題講得很清楚。問題還在。'],
+ stamps:['不計名，不在場。','只拍音效，不拍真人。','有聲音，無須出庭。','請勿拍打本機。','櫃台保持靜止。','聽見就好，不必回擊。','收據不具證明力。','本所未曾離開座位。']},
+ {label:'諂媚櫃台',emoji:['🐶','🎀','👑','🪞','🐾'],bg:'#f5d6e5',head:'今天也值得一點諂媚',cta:'給我你的狗腿',
+ messages:['不用交成績，也不用亮身份','您連改口都很有遠見。','您沒有遲到，是時間提早了。','您的草稿已經很有完稿的氣質。','您的沉默本身就是高品質回饋。','您不下決定，是為了保留無限可能。','以您的眼光，這件事不做也很前衛。','您不是忘了回，是讓對方有時間成長。','您連按錯鈕都很有探索精神。','您還沒說完，我們就已經非常認同。','是櫃台的椅子太低，才顯得您高高在上。','您今天不想被稱讚，真是難得的謙虛。'],
+ stamps:['不提供查核與連結。','如有例外，仍以您為準。','本所拒絕提供第二意見。','恕不附反方資料。','所有聲援均為室內合成。','以上已由本所一致通過。','不接受釐清需求。','有需要時可再次附和。']}
+];
+// 4 editorial anchors plus 361 distinct message/stamp pairings.
+const anchors=[
+ [0,'今天也值得一點掌聲','不用交成果。也不用講理由。','掌聲送達。慢慢來也可以。','不計成績 ・ 不留紀錄'],
+ [1,'今天也值得一句實話','一直不出發，也是一種非常穩定的速度','經審查，你原本就可以不回。','已蓋章，不必補件。'],
+ [2,'今天也值得一個巴掌','不用解釋，也不用躲藏','巴掌送達。用力點也可以','不計名，不在場'],
+ [3,'今天也值得一點諂媚','不用交成績，也不用亮身份','您說得對，是最有遠見的人','不提供查核與連結'],
+].map(([g,title,msg,reply,stamp])=>({g,title,msg,reply,stamp,emoji:groups[g].emoji[0]}));
+const replies=['掌聲送達。慢慢來也可以。','已蓋章。這次沒有退件。','巴掌送達。用力點也可以','您說得對，是最有遠見的人'];
+const deck=anchors.concat(groups.flatMap((group,g)=>{
+ const pairs=Array.from({length:96},(_,n)=>{
+  const i=n%12,j=(Math.floor(n/12)+i*3)%8;
+  return {g,title:group.head,msg:group.messages[i],stamp:group.stamps[j],reply:replies[g],emoji:group.emoji[(i+j)%group.emoji.length]};
+ });
+ return pairs.slice(0,g===3?91:90);
+}));
+function order(year){let x=(year ^ 0x64ac73eb)>>>0;const a=deck.slice();for(let i=a.length-1;i>0;i--){x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function todayCard(d){const y=d.getFullYear(),m=d.getMonth(),day=d.getDate();if(m===1&&day===29)return {entry:{g:0,title:'今天櫃台休息',msg:'多出來的一天，不必拿來補進度。',reply:'已核准休息。',stamp:'閏日特別公告',emoji:'🐢'},day:0};const index=(Date.UTC(2025,m,day)-Date.UTC(2025,0,1))/86400000;return {entry:order(y)[index],day:index+1};}
+const $=id=>document.getElementById(id);
+let current,muted=false,ctx,bus,showDeck=deck.slice(4);
+for(let i=showDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[showDeck[i],showDeck[j]]=[showDeck[j],showDeck[i]];}
+showDeck=anchors.concat(showDeck);
+let sample=0;
+const dayLabel=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('.');};
+$('folio').textContent=dayLabel()+' ｜ 未拆封';
+function show(entry,label){current=entry;const group=groups[entry.g];const card=$('card');card.classList.add('revealed');card.style.setProperty('--card',group.bg);card.classList.remove('flip');void card.offsetWidth;card.classList.add('flip');$('folio').textContent=label+' ｜ '+group.label;$('figure').textContent=entry.emoji;$('headline').textContent=entry.title;$('desc').textContent=entry.msg;$('foot').textContent=entry.stamp;$('action').textContent=group.cta;$('action').hidden=false;$('receipt').hidden=true;$('receipt').textContent='';}
+$('daily').onclick=()=>{const {entry,day}=todayCard(new Date());show(entry,day?('第 '+String(day).padStart(3,'0')+' / 365'):'閏日');};
+$('showcase').onclick=()=>{show(showDeck[(sample++)%showDeck.length],'試抽');};
+function audio(g){if(muted)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx ||= new AC();ctx.resume().catch(()=>{});const t=ctx.currentTime; if(bus){bus.gain.value=0;} bus=ctx.createGain();bus.gain.value=.24;bus.connect(ctx.destination);const output=bus;
+ const count=[12,1,1,4][g], spacing=[.107,0,0,.105][g];
+ for(let i=0;i<count;i++){const src=ctx.createBufferSource(),rate=ctx.sampleRate, dur=g===2?.09:.12,b=ctx.createBuffer(1,Math.floor(rate*dur),rate),a=b.getChannelData(0);for(let j=0;j<a.length;j++){const dt=j/rate;a[j]=(Math.random()*2-1)*Math.exp(-dt*(g===3?95:g===2?66:45));}src.buffer=b;const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=([1750,1100,850,500][g])+Math.random()*600;f.Q.value=.75;src.connect(f).connect(output);src.start(t+i*spacing+Math.random()*.025);}
+ if(g===3){const o=ctx.createOscillator(),e=ctx.createGain();o.frequency.value=987;e.gain.setValueAtTime(.23,t+.46);e.gain.exponentialRampToValueAtTime(.001,t+.85);o.connect(e).connect(output);o.start(t+.46);o.stop(t+.86);}
+ setTimeout(()=>output.disconnect(),1700);
+}
+$('action').onclick=()=>{if(!current)return;$('receipt').hidden=false;$('receipt').textContent=current.reply;try{audio(current.g);}catch{}};
+$('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',String(muted));$('mute').textContent=muted?'開聲':'靜音';if(muted&&bus)bus.gain.value=0;};
+</script></body></html>
